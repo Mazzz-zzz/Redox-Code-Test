@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using Redox_Code_Test.Data;
 using Redox_Code_Test.Models;
 using Redox_Code_Test.Services;
 using Redox_Code_Test.Tests;
@@ -17,8 +19,10 @@ namespace Redox_Code_Test
                 Console.WriteLine("Usage: testexercise1|testexercise2|schedule|cancel|getupcomingevents");
                 return;
             }
-            //
-            var scheduler = new EventScheduler();
+            // SQLite setup (db file next to executable)
+            var dbPath = Path.Combine(AppContext.BaseDirectory, "events.db");
+            var store = new EventSqliteStore(dbPath);
+            var scheduler = new EventScheduler(store);
 
             switch (args[0])
             {
@@ -40,7 +44,7 @@ namespace Redox_Code_Test
                     {
                         Name = args[1],
                         Location = args[2],
-                        DateTime = DateTime.Parse(args[3])
+                        DateTimeUtc = DateTime.Parse(args[3])
                     });
                     Console.WriteLine($"Scheduled: {args[1]}");
                     break;
@@ -64,7 +68,7 @@ namespace Redox_Code_Test
                     else
                     {
                         foreach (var e in events)
-                            Console.WriteLine($"{e.Name} - {e.Location} - {e.DateTime}");
+                            Console.WriteLine($"{e.Name} - {e.Location} - {e.DateTimeUtc.ToLocalTime()}");
                     }
                     break;
 
